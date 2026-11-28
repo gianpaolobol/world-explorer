@@ -73,7 +73,7 @@ jobs:
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u "$SUDO_USER" -- env PATH="$2" OLLAMA_MODELS="$3" bash "$1"' _ "$PWD/scripts/test-ollama-offline.sh" "$PATH" "$OLLAMA_MODELS"
 
   commons-live:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'feat/commons-')
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'feat/commons-') || github.head_ref == 'feat/ollama-commons-acceptance')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
