@@ -121,29 +121,30 @@ Object.assign(queries.fr,{'quelle est la population':'SP.POP.TOTL'});
 Object.assign(queries.de,{'wie hoch ist die bevölkerung':'SP.POP.TOTL'});
 Object.assign(queries.es,{'cuál es la población':'SP.POP.TOTL','¿cuál es la población':'SP.POP.TOTL'});
 Object.assign(queries.pt,{'qual é a população':'SP.POP.TOTL'});
-export function statisticsSelection(snapshot,input){
- if(!Object.hasOwn(queries,input.language))return [];
+// Recognize bounded statistical questions separately from available observations.
+export function statisticsIntent(input){
+ if(!Object.hasOwn(queries,input.language)||typeof input.question!=='string')return null;
  let q=input.question.normalize('NFC').toLowerCase().trim().replace(/[?!.]+$/u,'').trim();
- // Explicit year queries are supported only for the exact snapshot year.
  const dated=q.match(/^(.*?)\s+(\d{4})$/u);
  if(dated)q=dated[1].trim();
- const aliases=queries[input.language];
- // A named destination must exactly match the selected ISO country's localized name.
- // Only bounded grammar is accepted; never silently strip an unrelated country or year.
- if(!Object.hasOwn(aliases,q)&&codes.has(input.code)){
-  const grammar=destinationGrammar[input.language];
-  const name=countryName(input.code,input.language).normalize('NFC').toLowerCase();
-  const scoped=dated?[q,...grammar.years.filter(y=>q.endsWith(y)).map(y=>q.slice(0,-y.length))]:[q];
-  outer: for(const candidate of scoped)for(const connector of grammar.connectors){
-   const suffix=connector+name;
-   if(candidate.endsWith(suffix)){
-    const topic=candidate.slice(0,-suffix.length).trim();
-    if(Object.hasOwn(aliases,topic)){q=topic;break outer;}
-   }
-  }
+ const aliases=queries[input.language],grammar=destinationGrammar[input.language];
+ const candidates=dated?[...grammar.years.filter(y=>q.endsWith(y)).map(y=>q.slice(0,-y.length).trim()),q]:[q];
+ const intent=(topic,scopeMatches)=>({id:aliases[topic],scopeMatches,yearMatches:!dated||dated[2]===indicatorYear(aliases[topic])});
+ for(const candidate of candidates)if(Object.hasOwn(aliases,candidate))return intent(candidate,true);
+ if(!codes.has(input.code))return null;
+ const name=countryName(input.code,input.language).normalize('NFC').toLowerCase();
+ // Match longest alias first; unknown explicit scopes fail closed.
+ const topics=Object.keys(aliases).sort((a,b)=>b.length-a.length);
+ for(const candidate of candidates)for(const topic of topics)for(const connector of grammar.connectors){
+  const prefix=topic+connector;
+  if(candidate.startsWith(prefix)&&candidate.length>prefix.length)
+   return intent(topic,candidate.slice(prefix.length)===name);
  }
- if(!Object.hasOwn(aliases,q))return [];
- if(dated&&dated[2]!==indicatorYear(aliases[q]))return [];
- const id='wdi-'+aliases[q];
+ return null;
+}
+export function statisticsSelection(snapshot,input){
+ const intent=statisticsIntent(input);
+ if(!intent||!intent.scopeMatches||!intent.yearMatches)return [];
+ const id='wdi-'+intent.id;
  return statisticsEvidence(snapshot,input.code,input.language).filter(x=>x.id===id).map(x=>x.id);
 }
