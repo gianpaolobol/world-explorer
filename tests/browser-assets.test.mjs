@@ -24,6 +24,13 @@ test('all static local browser module dependencies are served, with private file
    queue.push(new URL(m[1],url).href);
   }
  }
+ // The optional Builda modules are dynamically imported only in the preview.
+ assert.match(document, /id="buildaPreview" hidden/u);
+ const app = await (await fetch(origin+'/src/app.mjs')).text();
+ assert.match(app, /get\('builda'\)==='1'/u);
+ for(const path of ['/src/builda-extrusions-ui.mjs','/src/builda-extrusions.mjs']){
+  const res=await fetch(origin+path);assert.equal(res.status,200);await res.text();
+ }
  assert.ok(seen.has(origin+'/src/statistics-quiz.mjs'));
  assert.ok(seen.has(origin+'/src/learning.mjs'));
  for(const path of ['/server.mjs','/package.json','/src/guide.mjs','/src/remote.mjs','/docs/PROGRESS.md','/.git/config','/src/missing.mjs']){

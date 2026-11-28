@@ -304,6 +304,15 @@ try{if(!window.Cesium)throw new Error('Cesium non disponibile');
  const osm=new Cesium.UrlTemplateImageryProvider({url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',maximumLevel:19,credit:'© OpenStreetMap contributors'});
  osm.errorEvent.addEventListener(()=>{$('status').textContent='Cartografia OSM: errore di rete o tessere';});
  viewer.imageryLayers.addImageryProvider(osm);$('status').textContent='Globo 3D · ellissoide · OSM';
+ if(new URLSearchParams(window.location.hash.slice(1)).get('builda')==='1'){
+  void import('./builda-extrusions-ui.mjs').then(({enableBuildaPreview})=>enableBuildaPreview({
+   Cesium,viewer,beforeFocus:()=>{stopMainRelief();tour.stop();},
+  })).catch(()=>{
+   $('buildaPreview').hidden=false;
+   $('buildaFile').disabled=true;
+   $('buildaStatus').textContent='Anteprima Builda non disponibile.';
+  });
+ }
  const scene=viewer.scene,controller=scene.screenSpaceCameraController;
  const credit=document.createElement('span');credit.id='mainReliefCredit';credit.hidden=true;credit.textContent='GEBCO 2025 · DOI 10.5285/37c52e96-24ea-67ce-e063-7086abc05f29 · griglia locale non autenticata, non per navigazione';$('status').after(credit);
  configureMainRelief((grid,ex)=>{

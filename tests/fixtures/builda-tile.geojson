@@ -1,0 +1,99 @@
+{
+  "type": "FeatureCollection",
+  "schema": "builda.extrusion-tile.v1",
+  "tile_id": "esempio-demo",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "synthetic-one",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.34,
+              44.49
+            ],
+            [
+              11.3402,
+              44.49
+            ],
+            [
+              11.3402,
+              44.4902
+            ],
+            [
+              11.34,
+              44.4902
+            ],
+            [
+              11.34,
+              44.49
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "footprint_kind": "inferred",
+        "footprint_source": {
+          "id": "Fixture geometrica originale World Explorer",
+          "version": "1",
+          "license": "All rights reserved"
+        },
+        "height_m": 11.8,
+        "height_kind": "inferred",
+        "height_reference": "synthetic",
+        "height_source": {
+          "program_sha256": "0f1ff033d724664947135fc574a8d1e4f98aafa3c70a4280b3b8a908a590dc77",
+          "feature_schema": "synthetic-building-heights-v1"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic-two",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.3404,
+              44.49
+            ],
+            [
+              11.3406,
+              44.49
+            ],
+            [
+              11.3406,
+              44.4902
+            ],
+            [
+              11.3404,
+              44.4902
+            ],
+            [
+              11.3404,
+              44.49
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "footprint_kind": "inferred",
+        "footprint_source": {
+          "id": "Fixture geometrica originale World Explorer",
+          "version": "1",
+          "license": "All rights reserved"
+        },
+        "height_m": 10.9,
+        "height_kind": "inferred",
+        "height_reference": "synthetic",
+        "height_source": {
+          "program_sha256": "0f1ff033d724664947135fc574a8d1e4f98aafa3c70a4280b3b8a908a590dc77",
+          "feature_schema": "synthetic-building-heights-v1"
+        }
+      }
+    }
+  ]
+}

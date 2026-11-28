@@ -13,7 +13,7 @@ const root=resolve('node_modules/cesium/Build/Cesium');
 const cdn='https://cdn.jsdelivr.net/npm/cesium@1.127.0/Build/Cesium/';
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6XcAAAAASUVORK5CYII=','base64');
 const types={'.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.wasm':'application/wasm','.xml':'application/xml'};
-async function runBrowser(t,withGlobe,fn,serverOptions={}){
+async function runBrowser(t,withGlobe,fn,serverOptions={},fragment=''){
  const server=makeServer(serverOptions);server.listen(0,'127.0.0.1');await once(server,'listening');
  t.after(()=>new Promise(resolve=>server.close(resolve)));
  const origin='http://127.0.0.1:'+server.address().port;
@@ -36,7 +36,7 @@ async function runBrowser(t,withGlobe,fn,serverOptions={}){
   if(withGlobe&&url.startsWith('https://tile.openstreetmap.org/'))return route.fulfill({body:png,contentType:'image/png',headers:{'access-control-allow-origin':'*'}});
   return route.abort();
  });
- await page.goto(origin+'/',{waitUntil:'load'});
+ await page.goto(origin+'/'+fragment,{waitUntil:'load'});
  try{await page.waitForFunction(()=>document.querySelector('#place').options.length===195);}
  catch(error){throw new Error('Atlas startup failed; browser exceptions: '+JSON.stringify(errors)+'; failed local assets: '+JSON.stringify(failedAssets),{cause:error});}
  await fn(page);
@@ -353,6 +353,7 @@ test('Chromium real Cesium WebGL with offline tile fixture: globe and tour contr
  await runBrowser(t,true,async page=>{
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Globo 3D'),{},{timeout:30000});
   assert.equal(await page.locator('#globe canvas').count(),1);
+  assert.equal(await page.locator('#buildaPreview').isVisible(),false);
   assert.equal(await page.locator('#terrain').isDisabled(),false);
   await page.locator('#globalRelief summary').click();
   const values=Array.from({length:16200},(_,i)=>i<8100?-4500:2300);
@@ -378,6 +379,46 @@ test('Chromium real Cesium WebGL with offline tile fixture: globe and tour contr
   assert.equal(await page.locator('#pause').isDisabled(),true);
   assert.equal(await page.locator('#auto').textContent(),'Viaggio automatico');
  });
+});
+
+test('Chromium loads the optional Builda fixture as Cesium extrusions',{timeout:90000},async t=>{
+ await runBrowser(t,true,async page=>{
+  await page.locator('#buildaPreview summary').click();
+  await page.evaluate(()=>{
+   const collection=window.Cesium.DataSourceCollection.prototype;
+   const add=collection.add;
+   collection.add=async function(source){
+    const added=await add.call(this,source);
+    if(added.name==='Builda')window.buildaObservation={collection:this,layer:added};
+    return added;
+   };
+  });
+  await page.locator('#buildaFile').setInputFiles('tests/fixtures/builda-tile.geojson');
+  await page.waitForFunction(()=>!document.querySelector('#buildaFocus').disabled);
+  assert.match(await page.locator('#buildaStatus').textContent(),/2 edifici · 2 altezze sintetiche/);
+  assert.match(await page.locator('#buildaSources').textContent(),/Fixture geometrica originale/);
+  await page.locator('#buildaFocus').click();
+  await page.waitForFunction(()=>!document.querySelector('#buildaFocus').disabled);
+  assert.match(await page.locator('#buildaStatus').textContent(),/2 edifici/);
+  const snapshot=await page.evaluate(()=>{
+   const {collection,layer}=window.buildaObservation;
+   return {
+    attached:collection.contains(layer),
+    buildings:layer.entities.values.length,
+    heights:layer.entities.values.map(entity=>entity.polygon.extrudedHeight.getValue()),
+    relative:layer.entities.values.every(entity=>
+     entity.polygon.extrudedHeightReference.getValue()===window.Cesium.HeightReference.RELATIVE_TO_GROUND),
+   };
+  });
+  assert.deepEqual(snapshot,{attached:true,buildings:2,heights:[11.8,10.9],relative:true});
+  await page.locator('#buildaClear').click();
+  assert.equal(await page.locator('#buildaFocus').isDisabled(),true);
+  assert.equal(await page.locator('#buildaSources li').count(),0);
+  assert.equal(await page.evaluate(()=>{
+   const {collection,layer}=window.buildaObservation;
+   return collection.contains(layer);
+  }),false);
+ },{},'#builda=1');
 });
 
  // Explicit live-data mode: regular offline checks do not require a download.
