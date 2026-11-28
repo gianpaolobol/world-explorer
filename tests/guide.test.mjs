@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {countries,languages} from '../src/countries.mjs';
+import {countries,languages,countryName} from '../src/countries.mjs';
 import {validateGuideInput,evidenceFor,parseSelection,answerGuide,ollamaSelector} from '../src/guide.mjs';
 import {makeServer} from '../server.mjs';
 import {statisticsFor} from '../src/world-statistics.mjs';
@@ -139,4 +139,30 @@ test('Ollama shortlists exact evidence while preserving full retrieval for free-
  const free={...query,question:'Parlami di un paesaggio interessante'};
  await answerGuide(free,selector);
  assert.deepEqual(sent[1],evidenceFor(free).map(x=>x.id));
+});
+
+
+test('recognized unsupported statistical requests abstain before model selection in six languages',async()=>{
+ const grammar={it:['qual è la popolazione',' di ',' nel '],en:['what is the population',' of ',' in '],fr:['quelle est la population',' de ',' en '],de:['wie hoch ist die bevölkerung',' in ',' im jahr '],es:['¿cuál es la población',' de ',' en '],pt:['qual é a população',' de ',' em ']};
+ let calls=0;
+ const select=async()=>{calls++;return '{"ids":["region"]}';};
+ for(const [language,[topic,connector,yearConnector]] of Object.entries(grammar)){
+  for(const {code} of countries){
+   const name=countryName(code,language),other=countryName(code==='IT'?'FR':'IT',language);
+   const base={code,language};
+   for(const question of [topic+connector+name+yearConnector+'2050?',topic+connector+other+yearConnector+'2024?',topic+yearConnector+'2050?']){
+    assert.deepEqual(await answerGuide({...base,question},select),{mode:'fallback',evidence:[],status:'insufficient'});
+   }
+   const question=topic+connector+name+yearConnector+'2024?';
+   const expected=Object.hasOwn(snapshot.values['SP.POP.TOTL'],code);
+   const result=await answerGuide({...base,question},select);
+   assert.deepEqual(result.evidence.map(x=>x.id),expected?['wdi-SP.POP.TOTL']:[]);
+   assert.equal(result.mode,'fallback');
+  }
+ }
+ const expectedCalls=Object.keys(snapshot.values['SP.POP.TOTL']).filter(code=>countries.some(c=>c.code===code)).length*6;
+ assert.equal(calls,expectedCalls);
+ assert.equal((await answerGuide({code:'FR',language:'en',question:'Tell me about this region'},select)).mode,'ollama');
+ assert.equal(calls,expectedCalls+1);
+ assert.deepEqual((await answerGuide({code:'FR',language:'en',question:'population in 2024'})).evidence.map(x=>x.id),['wdi-SP.POP.TOTL']);
 });
