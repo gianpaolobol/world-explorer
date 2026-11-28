@@ -1563,7 +1563,392 @@ const breadthRows=new Map([
  ]
 ]);
 export const breadthCodes=Object.freeze([...breadthRows.keys()].sort());
-const corpus=composeEditorialRows([['IT',rows],['FR',franceRows],['ES',spainRows],['DE',germanyRows],...lldcCodes.map(code=>[code,lldcRows]),...sidsCodes.map(code=>[code,sidsRows]),...euContextCodes.map(code=>[code,euRows(code)]),...geoscienceRows,...regionalExtensionRows,...landscapeRows,...urbanHistoryRows,...hydrologyRows,...culturalLandscapeRows,...breadthRows]);
+
+// Additional original site-scoped facts; not independent national editorial reviews.
+const additionalLandscapeRows=new Map([
+ [
+  "CO",
+  [
+   [
+    "orography",
+    "orografia",
+    "orography",
+    "Nel parco colombiano di Chiribiquete si elevano rilievi tabulari noti come tepui.",
+    "Table-shaped mountains known as tepuis rise within Colombia’s Chiribiquete park.",
+    "https://whc.unesco.org/en/list/1174/",
+    "UNESCO, Chiribiquete",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "geology",
+    "geologia",
+    "geology",
+    "L’altopiano di Chiribiquete, sul margine occidentale dello Scudo della Guiana, presenta pareti di arenaria.",
+    "Sandstone cliffs characterize the Chiribiquete plateau on the western edge of the Guiana Shield.",
+    "https://whc.unesco.org/en/list/1174/",
+    "UNESCO, Chiribiquete",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Chiribiquete collega ambienti appartenenti alle province biogeografiche amazzonica, andina, orinocense e guianese.",
+    "Chiribiquete connects habitats of the Amazonian, Andean, Orinoco and Guiana biogeographic provinces.",
+    "https://whc.unesco.org/en/list/1174/",
+    "UNESCO, Chiribiquete",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "DZ",
+  [
+   [
+    "orography",
+    "orografia",
+    "orography",
+    "Il Tassili n’Ajjer è un vasto altopiano nell’Algeria sudorientale.",
+    "Tassili n’Ajjer forms an extensive plateau in southeastern Algeria.",
+    "https://whc.unesco.org/en/list/179/",
+    "UNESCO, Tassili n’Ajjer",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "geology",
+    "geologia",
+    "geology",
+    "Nel Tassili n’Ajjer l’erosione dell’arenaria ha prodotto pinnacoli e formazioni rocciose isolate.",
+    "Sandstone erosion has produced isolated rock formations and pinnacles at Tassili n’Ajjer.",
+    "https://whc.unesco.org/en/list/179/",
+    "UNESCO, Tassili n’Ajjer",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "L’arte rupestre del Tassili n’Ajjer documenta cambiamenti nelle forme di vita delle popolazioni preistoriche ai margini del Sahara.",
+    "Rock art at Tassili n’Ajjer records changing prehistoric ways of life along the Sahara’s margins.",
+    "https://whc.unesco.org/en/list/179/",
+    "UNESCO, Tassili n’Ajjer",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "EG",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "La Valle delle Balene, nel deserto occidentale egiziano, fa parte dell’area protetta di Wadi El-Rayan.",
+    "Egypt’s Whale Valley lies in the Western Desert within the Wadi El-Rayan protected area.",
+    "https://whc.unesco.org/en/list/1186/",
+    "UNESCO, Wadi Al-Hitan",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "geology",
+    "geologia",
+    "geology",
+    "A Wadi Al-Hitan i fossili di antichi cetacei documentano il passaggio evolutivo dalla vita terrestre a quella acquatica.",
+    "Early whale fossils at Wadi Al-Hitan document an evolutionary transition from land to aquatic life.",
+    "https://whc.unesco.org/en/list/1186/",
+    "UNESCO, Wadi Al-Hitan",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "urban",
+    "città",
+    "urban geography",
+    "Il nucleo fatimide del Cairo storico, fondato nel 969, ha orientato l’espansione del tessuto urbano medievale.",
+    "The Fatimid core of historic Cairo, founded in 969, shaped the subsequent expansion of its medieval urban fabric.",
+    "https://whc.unesco.org/en/list/89/",
+    "UNESCO, Historic Cairo",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "IR",
+  [
+   [
+    "orography",
+    "orografia",
+    "orography",
+    "Bam si trova a circa 1.060 m di quota, in una valle tra i monti Kafut e Jebal-e Barez.",
+    "Bam sits at about 1,060 m in a valley between the Kafut and Jebal-e Barez ranges.",
+    "https://whc.unesco.org/en/list/1208/",
+    "UNESCO, Bam",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "L’oasi di Bam utilizza canali sotterranei, chiamati qanat, per l’irrigazione.",
+    "The Bam oasis uses underground irrigation channels known as qanats.",
+    "https://whc.unesco.org/en/list/1208/",
+    "UNESCO, Bam",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "La gestione tradizionale dei qanat di Bam dipende da una distribuzione di compiti e responsabilità fra gli utenti.",
+    "Traditional qanat management in Bam depends on defined duties and responsibilities among users.",
+    "https://whc.unesco.org/en/list/1208/",
+    "UNESCO, Bam",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "IS",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "Surtsey è un’isola situata circa 32 km al largo della costa meridionale islandese.",
+    "Surtsey lies roughly 32 km off Iceland’s southern coast.",
+    "https://whc.unesco.org/en/list/1267/",
+    "UNESCO, Surtsey",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "geology",
+    "geologia",
+    "geology",
+    "Surtsey emerse in seguito a eruzioni vulcaniche avvenute fra il 1963 e il 1967.",
+    "Volcanic activity between 1963 and 1967 created Surtsey.",
+    "https://whc.unesco.org/en/list/1267/",
+    "UNESCO, Surtsey",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "La protezione di Surtsey dalla sua formazione permette di studiare la colonizzazione biologica di nuove superfici emerse.",
+    "Protection of Surtsey since its emergence enables research into biological colonization of newly formed land.",
+    "https://whc.unesco.org/en/list/1267/",
+    "UNESCO, Surtsey",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "MA",
+  [
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "Lo ksar di Ait-Ben-Haddou testimonia un insediamento collettivo tradizionale delle regioni presahariane marocchine.",
+    "The ksar of Ait-Ben-Haddou illustrates traditional collective settlement in Morocco’s pre-Saharan regions.",
+    "https://whc.unesco.org/en/list/444/",
+    "UNESCO, Ait-Ben-Haddou",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "urban",
+    "città",
+    "urban geography",
+    "Le abitazioni di Ait-Ben-Haddou formano un nucleo compatto protetto da mura e torri angolari.",
+    "Homes at Ait-Ben-Haddou form a compact settlement enclosed by walls with corner towers.",
+    "https://whc.unesco.org/en/list/444/",
+    "UNESCO, Ait-Ben-Haddou",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Ait-Ben-Haddou sorgeva lungo una rotta commerciale che raggiungeva Marrakech attraverso la valle del Dra.",
+    "Ait-Ben-Haddou stood on a historic trading route to Marrakesh through the Dra valley.",
+    "https://whc.unesco.org/en/list/444/",
+    "UNESCO, Ait-Ben-Haddou",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "MG",
+  [
+   [
+    "geology",
+    "geologia",
+    "geology",
+    "A Tsingy de Bemaraha il carsismo ha modellato il calcare in un paesaggio di guglie e fratture.",
+    "Karst processes have shaped the limestone of Tsingy de Bemaraha into a landscape of spires and fissures.",
+    "https://whc.unesco.org/en/list/494/",
+    "UNESCO, Andrefana Dry Forests",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "orography",
+    "orografia",
+    "orography",
+    "Nel massiccio di Bemaraha alcune guglie calcaree raggiungono 100 m di altezza.",
+    "Some limestone pinnacles in the Bemaraha massif reach 100 m in height.",
+    "https://whc.unesco.org/en/list/494/",
+    "UNESCO, Andrefana Dry Forests",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Le foreste secche dell’Andrefana proteggono ecosistemi endemici del Madagascar, inclusi ambienti forestali spinosi.",
+    "The Andrefana dry forests protect Madagascar’s endemic ecosystems, including spiny forest habitats.",
+    "https://whc.unesco.org/en/list/494/",
+    "UNESCO, Andrefana Dry Forests",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "PK",
+  [
+   [
+    "urban",
+    "città",
+    "urban geography",
+    "Nella città bassa di Moenjodaro le strade si incrociavano ad angolo retto.",
+    "Streets in the lower city of Moenjodaro intersected at right angles.",
+    "https://whc.unesco.org/en/list/138/",
+    "UNESCO, Moenjodaro",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Le rovine di Moenjodaro documentano una grande città della civiltà dell’Indo risalente al terzo millennio a.C.",
+    "The ruins of Moenjodaro document a major Indus civilization city dating to the third millennium BCE.",
+    "https://whc.unesco.org/en/list/138/",
+    "UNESCO, Moenjodaro",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Moenjodaro disponeva di pozzi e sistemi di drenaggio integrati nell’impianto urbano.",
+    "Wells and drainage systems formed part of Moenjodaro’s urban infrastructure.",
+    "https://whc.unesco.org/en/list/138/",
+    "UNESCO, Moenjodaro",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "SA",
+  [
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "Il paesaggio dell’oasi di Al-Ahsa testimonia la continuità di una tradizione agricola sviluppata in ambiente desertico.",
+    "The Al-Ahsa oasis landscape reflects the continuity of a farming tradition developed in desert conditions.",
+    "https://whc.unesco.org/en/list/1563/",
+    "UNESCO, Al-Ahsa",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Ad Al-Ahsa le coltivazioni sono state alimentate da sorgenti e pozzi con distribuzione dell’acqua mediante canali.",
+    "At Al-Ahsa, springs and wells have supplied agriculture through a network of water channels.",
+    "https://whc.unesco.org/en/list/1563/",
+    "UNESCO, Al-Ahsa",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Il sito di Hegra conserva tombe monumentali nabatee risalenti soprattutto al periodo tra il I secolo a.C. e il I secolo d.C.",
+    "Hegra preserves monumental Nabataean tombs dating mainly between the first century BCE and first century CE.",
+    "https://whc.unesco.org/en/list/1293/",
+    "UNESCO, Hegra",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "YE",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "L’arcipelago di Socotra si estende nell’Oceano Indiano nordoccidentale, in prossimità del golfo di Aden.",
+    "The Socotra archipelago extends across the northwestern Indian Ocean near the Gulf of Aden.",
+    "https://whc.unesco.org/en/list/1263/",
+    "UNESCO, Socotra",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Secondo la scheda UNESCO di Socotra, circa il 37% delle specie vegetali censite nell’arcipelago è endemico.",
+    "UNESCO’s Socotra profile reports that about 37% of recorded plant species are endemic to the archipelago.",
+    "https://whc.unesco.org/en/list/1263/",
+    "UNESCO, Socotra",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "L’UNESCO descrive la lingua socotriana come parte del patrimonio culturale delle comunità insulari di Socotra e a rischio di scomparsa.",
+    "UNESCO describes the Socotri language as an endangered part of the cultural heritage of Socotra’s island communities.",
+    "https://www.unesco.org/en/articles/nature-and-people-socotra-archipelago",
+    "UNESCO, Nature and people in the Socotra Archipelago",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ]
+]);
+export const additionalLandscapeCodes=Object.freeze([...additionalLandscapeRows.keys()].sort());
+const corpus=composeEditorialRows([['IT',rows],['FR',franceRows],['ES',spainRows],['DE',germanyRows],...lldcCodes.map(code=>[code,lldcRows]),...sidsCodes.map(code=>[code,sidsRows]),...euContextCodes.map(code=>[code,euRows(code)]),...geoscienceRows,...regionalExtensionRows,...landscapeRows,...urbanHistoryRows,...hydrologyRows,...culturalLandscapeRows,...breadthRows,...additionalLandscapeRows]);
 // Exact localized topic aliases only; English evidence remains explicitly labelled as English.
 const topicAliases=Object.freeze({
  fr:Object.freeze({'géographie physique':'physical geography','orographie':'orography','hydrologie':'hydrology','océanographie':'oceanography','géologie':'geology','climatologie':'climatology','biogéographie':'biogeography','capitale':'capital','économie':'economy','géographie humaine':'human geography','géographie urbaine':'urban geography','géographie historique':'historical geography','union européenne':'european union','zone euro':'euro area','accès aux ports maritimes':'access to seaports','sids':'sids'}),
