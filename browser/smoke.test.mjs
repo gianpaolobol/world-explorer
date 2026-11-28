@@ -13,7 +13,7 @@ const root=resolve('node_modules/cesium/Build/Cesium');
 const cdn='https://cdn.jsdelivr.net/npm/cesium@1.127.0/Build/Cesium/';
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6XcAAAAASUVORK5CYII=','base64');
 const types={'.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.wasm':'application/wasm','.xml':'application/xml'};
-async function runBrowser(t,withGlobe,fn,serverOptions={}){
+async function runBrowser(t,withGlobe,fn,serverOptions={},fragment=''){
  const server=makeServer(serverOptions);server.listen(0,'127.0.0.1');await once(server,'listening');
  t.after(()=>new Promise(resolve=>server.close(resolve)));
  const origin='http://127.0.0.1:'+server.address().port;
@@ -36,7 +36,7 @@ async function runBrowser(t,withGlobe,fn,serverOptions={}){
   if(withGlobe&&url.startsWith('https://tile.openstreetmap.org/'))return route.fulfill({body:png,contentType:'image/png',headers:{'access-control-allow-origin':'*'}});
   return route.abort();
  });
- await page.goto(origin+'/',{waitUntil:'load'});
+ await page.goto(origin+'/'+fragment,{waitUntil:'load'});
  try{await page.waitForFunction(()=>document.querySelector('#place').options.length===195);}
  catch(error){throw new Error('Atlas startup failed; browser exceptions: '+JSON.stringify(errors)+'; failed local assets: '+JSON.stringify(failedAssets),{cause:error});}
  await fn(page);
@@ -353,6 +353,7 @@ test('Chromium real Cesium WebGL with offline tile fixture: globe and tour contr
  await runBrowser(t,true,async page=>{
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Globo 3D'),{},{timeout:30000});
   assert.equal(await page.locator('#globe canvas').count(),1);
+  assert.equal(await page.locator('#buildaPreview').isVisible(),false);
   assert.equal(await page.locator('#terrain').isDisabled(),false);
   await page.locator('#globalRelief summary').click();
   const values=Array.from({length:16200},(_,i)=>i<8100?-4500:2300);
@@ -378,6 +379,36 @@ test('Chromium real Cesium WebGL with offline tile fixture: globe and tour contr
   assert.equal(await page.locator('#pause').isDisabled(),true);
   assert.equal(await page.locator('#auto').textContent(),'Viaggio automatico');
  });
+});
+
+test('Chromium renders the optional Builda fixture as Cesium extrusions',{timeout:90000},async t=>{
+ await runBrowser(t,true,async page=>{
+  await page.locator('#buildaPreview summary').click();
+  await page.locator('#buildaFile').setInputFiles('tests/fixtures/builda-tile.geojson');
+  await page.waitForFunction(()=>!document.querySelector('#buildaFocus').disabled);
+  assert.match(await page.locator('#buildaStatus').textContent(),/2 edifici · 2 altezze sintetiche/);
+  assert.match(await page.locator('#buildaSources').textContent(),/Fixture geometrica originale/);
+  await page.locator('#buildaFocus').click();
+  await page.waitForFunction(()=>!document.querySelector('#buildaFocus').disabled);
+  assert.match(await page.locator('#buildaStatus').textContent(),/2 edifici/);
+  const screenshot=await page.locator('#globe canvas').screenshot();
+  const orange=await page.evaluate(async data=>{
+   const image=await createImageBitmap(await (await fetch(data)).blob());
+   const canvas=new OffscreenCanvas(image.width,image.height),ctx=canvas.getContext('2d');
+   ctx.drawImage(image,0,0);
+   const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+   let count=0;
+   for(let i=0;i<pixels.length;i+=4){
+    const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]];
+    if(r>110&&g>40&&r>1.2*g&&b<r*0.45)count++;
+   }
+   return count;
+  },'data:image/png;base64,'+screenshot.toString('base64'));
+  assert.ok(orange>100,'synthetic extrusions produce visible orange pixels');
+  await page.locator('#buildaClear').click();
+  assert.equal(await page.locator('#buildaFocus').isDisabled(),true);
+  assert.equal(await page.locator('#buildaSources li').count(),0);
+ },{},'#builda=1');
 });
 
  // Explicit live-data mode: regular offline checks do not require a download.
