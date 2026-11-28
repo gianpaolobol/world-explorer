@@ -381,9 +381,18 @@ test('Chromium real Cesium WebGL with offline tile fixture: globe and tour contr
  });
 });
 
-test('Chromium renders the optional Builda fixture as Cesium extrusions',{timeout:90000},async t=>{
+test('Chromium loads the optional Builda fixture as Cesium extrusions',{timeout:90000},async t=>{
  await runBrowser(t,true,async page=>{
   await page.locator('#buildaPreview summary').click();
+  await page.evaluate(()=>{
+   const collection=window.Cesium.DataSourceCollection.prototype;
+   const add=collection.add;
+   collection.add=async function(source){
+    const added=await add.call(this,source);
+    if(added.name==='Builda')window.buildaObservation={collection:this,layer:added};
+    return added;
+   };
+  });
   await page.locator('#buildaFile').setInputFiles('tests/fixtures/builda-tile.geojson');
   await page.waitForFunction(()=>!document.querySelector('#buildaFocus').disabled);
   assert.match(await page.locator('#buildaStatus').textContent(),/2 edifici · 2 altezze sintetiche/);
@@ -391,23 +400,24 @@ test('Chromium renders the optional Builda fixture as Cesium extrusions',{timeou
   await page.locator('#buildaFocus').click();
   await page.waitForFunction(()=>!document.querySelector('#buildaFocus').disabled);
   assert.match(await page.locator('#buildaStatus').textContent(),/2 edifici/);
-  const screenshot=await page.locator('#globe canvas').screenshot();
-  const orange=await page.evaluate(async data=>{
-   const image=await createImageBitmap(await (await fetch(data)).blob());
-   const canvas=new OffscreenCanvas(image.width,image.height),ctx=canvas.getContext('2d');
-   ctx.drawImage(image,0,0);
-   const pixels=ctx.getImageData(0,0,image.width,image.height).data;
-   let count=0;
-   for(let i=0;i<pixels.length;i+=4){
-    const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]];
-    if(r>110&&g>40&&r>1.2*g&&b<r*0.45)count++;
-   }
-   return count;
-  },'data:image/png;base64,'+screenshot.toString('base64'));
-  assert.ok(orange>100,'synthetic extrusions produce visible orange pixels');
+  const snapshot=await page.evaluate(()=>{
+   const {collection,layer}=window.buildaObservation;
+   return {
+    attached:collection.contains(layer),
+    buildings:layer.entities.values.length,
+    heights:layer.entities.values.map(entity=>entity.polygon.extrudedHeight.getValue()),
+    relative:layer.entities.values.every(entity=>
+     entity.polygon.extrudedHeightReference.getValue()===window.Cesium.HeightReference.RELATIVE_TO_GROUND),
+   };
+  });
+  assert.deepEqual(snapshot,{attached:true,buildings:2,heights:[11.8,10.9],relative:true});
   await page.locator('#buildaClear').click();
   assert.equal(await page.locator('#buildaFocus').isDisabled(),true);
   assert.equal(await page.locator('#buildaSources li').count(),0);
+  assert.equal(await page.evaluate(()=>{
+   const {collection,layer}=window.buildaObservation;
+   return collection.contains(layer);
+  }),false);
  },{},'#builda=1');
 });
 

@@ -33,5 +33,6 @@ Moving the camera requests ordinary cartographic tiles for the visible area.
 
 Use `npm test` to verify the default module graph, optional module serving and conversion to
 terrain-relative extrusion options. The Chromium test in `browser/smoke.test.mjs` uses the existing
-offline Cesium setup and checks that the imported fixture renders orange extrusions, then removes
-the layer. Validation with live Cesium terrain and a real Bologna holdout remains a release gate.
+offline Cesium setup and verifies layer attachment, extrusion heights, terrain-relative placement,
+camera focus and removal. Validation with live Cesium terrain and a real Bologna holdout remains a
+release gate.
