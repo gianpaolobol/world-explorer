@@ -1,5 +1,5 @@
 // Copyright 2026 Gian Paolo Franceschini. Original software only; WDI data retain their own terms.
-import {countries} from './countries.mjs';
+import {countries,countryName} from './countries.mjs';
 export const YEAR='2024';
 export const TERMS='https://data.worldbank.org/summary-terms-of-use';
 // Protected Planet series excluded from acquisition and answers pending written permission; see docs/SOURCES.md.
@@ -116,6 +116,20 @@ export function statisticsSelection(snapshot,input){
  const dated=q.match(/^(.*?)\s+(\d{4})$/u);
  if(dated)q=dated[1].trim();
  const aliases=queries[input.language];
+ // Strip a named destination only when it exactly matches the selected ISO country.
+ if(!Object.hasOwn(aliases,q)&&codes.has(input.code)&&['it','en'].includes(input.language)){
+  const name=countryName(input.code,input.language).normalize('NFC').toLowerCase();
+  const connectors=input.language==='it'?[' di ',' del ',' dello ',' della ',' dei ',' degli ',' delle '," dell'"," dell’"]:[' of ',' in '];
+  const yearConnector=input.language==='it'?' nel':' in';
+  const scoped=dated&&q.endsWith(yearConnector)?q.slice(0,-yearConnector.length):q;
+  for(const connector of connectors){
+   const suffix=connector+name;
+   if(scoped.endsWith(suffix)){
+    const topic=scoped.slice(0,-suffix.length).trim();
+    if(Object.hasOwn(aliases,topic)){q=topic;break;}
+   }
+  }
+ }
  if(!Object.hasOwn(aliases,q))return [];
  if(dated&&dated[2]!==indicatorYear(aliases[q]))return [];
  const id='wdi-'+aliases[q];
