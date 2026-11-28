@@ -7,3 +7,6 @@ Complete compatible functional batches before a release build. Run free local un
 
 ## Development
 Read main, current PRs, docs/IMPLEMENTATION_PLAN.md, docs/ARCHITECTURE.md and docs/PROGRESS.md. Preserve backup/2026-11-25, create checkpoints before important changes, use feature branches, never merge failed or untested candidates. Record actual SHAs, tests, evidence and blockers. Separate ten specialist roles and ten independent verification roles and document 100 cross-check assignments; do not invent agents or approvals. If a gate is blocked, continue on independent work. No V1.0 claim before all release gates pass.
+
+## Owner's productivity directive (2026-11-28)
+Count distinct functions only when their acceptance criteria, integration and applicable real-world validation are documented. Track implemented, targeted-tested, cumulatively tested and actually usable separately; commits, builds and reports are not outcomes. Prioritize resolving release blockers and reallocate effort based on verified value. Use isolated checkpoints frequently, without duplicate or paid workflows. Carry these rules into new World Explorer branches, tasks and integrations; do not reactivate suspended tasks or change unrelated non-software mandates. Physical projector/iPhone acceptance remains mandatory; no release without authorization.
