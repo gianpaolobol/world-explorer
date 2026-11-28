@@ -209,7 +209,7 @@ const m49Phrases=Object.freeze({
 function m49Intent(input){
  const entry=Object.hasOwn(m49Phrases,input.language)?m49Phrases[input.language]:null;
  if(!entry)return null;
- const q=input.question.normalize('NFC').toLocaleLowerCase(input.language).trim().replace(/^[¿¡]+/u,'').replace(/[?!。？！؟！।]+$/u,'').trim();
+ const q=input.question.normalize('NFC').toLocaleLowerCase(input.language).trim().replace(/^[¿¡]+/u,'').replace(/[?!.。？！؟！।]+$/u,'').trim();
  const dated=q.match(/^(.*?)\s+(\d{4})$/u);
  const topic=dated?dated[1].trim():q;
  const id=entry[0].includes(topic)?'region':entry[1].includes(topic)?'method':null;
