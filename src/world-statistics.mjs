@@ -109,6 +109,18 @@ Object.assign(queries.fr,{"précipitations moyennes":"AG.LND.PRCP.MM","eau douce
 Object.assign(queries.es,{"precipitación media":"AG.LND.PRCP.MM","agua dulce interna por habitante":"ER.H2O.INTR.PC"});
 Object.assign(queries.de,{"jahresniederschlag":"AG.LND.PRCP.MM","internes süßwasser pro kopf":"ER.H2O.INTR.PC"});
 Object.assign(queries.pt,{"precipitação média":"AG.LND.PRCP.MM","água doce interna per capita":"ER.H2O.INTR.PC"});
+const destinationGrammar=Object.freeze({
+ it:{connectors:[' di ',' del ',' dello ',' della ',' dei ',' degli ',' delle '," dell'"," dell’",' in '],years:[' nel',' nell’anno'," nell'anno"]},
+ en:{connectors:[' of ',' in '],years:[' in']},
+ fr:{connectors:[' de ',' du ',' des '," d'"," d’",' en ',' au ',' aux '],years:[' en']},
+ de:{connectors:[' in ',' von ',' aus ',' der ',' des '],years:[' im jahr',' im']},
+ es:{connectors:[' de ',' del ',' en '],years:[' en']},
+ pt:{connectors:[' de ',' do ',' da ',' dos ',' das ',' em ',' no ',' na ',' nos ',' nas '],years:[' no ano de',' em']}
+});
+Object.assign(queries.fr,{'quelle est la population':'SP.POP.TOTL'});
+Object.assign(queries.de,{'wie hoch ist die bevölkerung':'SP.POP.TOTL'});
+Object.assign(queries.es,{'cuál es la población':'SP.POP.TOTL','¿cuál es la población':'SP.POP.TOTL'});
+Object.assign(queries.pt,{'qual é a população':'SP.POP.TOTL'});
 export function statisticsSelection(snapshot,input){
  if(!Object.hasOwn(queries,input.language))return [];
  let q=input.question.normalize('NFC').toLowerCase().trim().replace(/[?!.]+$/u,'').trim();
@@ -116,17 +128,17 @@ export function statisticsSelection(snapshot,input){
  const dated=q.match(/^(.*?)\s+(\d{4})$/u);
  if(dated)q=dated[1].trim();
  const aliases=queries[input.language];
- // Strip a named destination only when it exactly matches the selected ISO country.
- if(!Object.hasOwn(aliases,q)&&codes.has(input.code)&&['it','en'].includes(input.language)){
+ // A named destination must exactly match the selected ISO country's localized name.
+ // Only bounded grammar is accepted; never silently strip an unrelated country or year.
+ if(!Object.hasOwn(aliases,q)&&codes.has(input.code)){
+  const grammar=destinationGrammar[input.language];
   const name=countryName(input.code,input.language).normalize('NFC').toLowerCase();
-  const connectors=input.language==='it'?[' di ',' del ',' dello ',' della ',' dei ',' degli ',' delle '," dell'"," dell’"]:[' of ',' in '];
-  const yearConnector=input.language==='it'?' nel':' in';
-  const scoped=dated&&q.endsWith(yearConnector)?q.slice(0,-yearConnector.length):q;
-  for(const connector of connectors){
+  const scoped=dated?[q,...grammar.years.filter(y=>q.endsWith(y)).map(y=>q.slice(0,-y.length))]:[q];
+  outer: for(const candidate of scoped)for(const connector of grammar.connectors){
    const suffix=connector+name;
-   if(scoped.endsWith(suffix)){
-    const topic=scoped.slice(0,-suffix.length).trim();
-    if(Object.hasOwn(aliases,topic)){q=topic;break;}
+   if(candidate.endsWith(suffix)){
+    const topic=candidate.slice(0,-suffix.length).trim();
+    if(Object.hasOwn(aliases,topic)){q=topic;break outer;}
    }
   }
  }
