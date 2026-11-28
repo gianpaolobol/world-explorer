@@ -3,7 +3,7 @@ import {countries,languages} from './countries.mjs';
 import {narrationFor} from './narration.mjs';
 import {M49_SOURCE} from './regions.mjs';
 import {pilotEvidence,pilotSelection} from './editorial-pilot.mjs';
-import {statisticsEvidence,statisticsSelection} from './world-statistics.mjs';
+import {statisticsEvidence,statisticsSelection,statisticsIntent} from './world-statistics.mjs';
 import {snapshot} from './world-statistics-data.mjs';
 
 const codes=new Set(countries.map(c=>c.code));
@@ -46,6 +46,10 @@ export async function answerGuide(input,select){
  if(!valid)throw new TypeError('Invalid guide input');
  const items=evidenceFor(valid);
  let ids=fallback(valid),mode='atlas';
+ if(select&&!ids.length&&statisticsIntent(valid)){
+  // Do not substitute model-selected evidence for an unsupported observation.
+  return {mode:'fallback',evidence:[],status:'insufficient'};
+ }
  if(select){
   try{
    const parsed=parseSelection(await select(valid,items),items);
