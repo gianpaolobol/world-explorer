@@ -1293,7 +1293,277 @@ const culturalLandscapeRows=new Map([
  ]
 ]);
 export const culturalLandscapeCodes=Object.freeze([...culturalLandscapeRows.keys()].sort());
-const corpus=composeEditorialRows([['IT',rows],['FR',franceRows],['ES',spainRows],['DE',germanyRows],...lldcCodes.map(code=>[code,lldcRows]),...sidsCodes.map(code=>[code,sidsRows]),...euContextCodes.map(code=>[code,euRows(code)]),...geoscienceRows,...regionalExtensionRows,...landscapeRows,...urbanHistoryRows,...hydrologyRows,...culturalLandscapeRows]);
+// Site-scoped summaries for seven previously uncovered countries.
+const breadthRows=new Map([
+ [
+  "CL",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "Rapa Nui dista circa 3.700 km dalla costa continentale cilena.",
+    "Rapa Nui lies about 3,700 km from mainland Chile.",
+    "https://whc.unesco.org/en/list/715/",
+    "UNESCO, Rapa Nui",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Tra il X e il XVI secolo a Rapa Nui furono eretti monumenti e statue litiche chiamate moai.",
+    "From the tenth to the sixteenth century, Rapa Nui communities erected monuments and stone figures called moai.",
+    "https://whc.unesco.org/en/list/715/",
+    "UNESCO, Rapa Nui",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "Il paesaggio monumentale di Rapa Nui testimonia una tradizione culturale di origine polinesiana.",
+    "The monumental landscape of Rapa Nui reflects a cultural tradition of Polynesian origin.",
+    "https://whc.unesco.org/en/list/715/",
+    "UNESCO, Rapa Nui",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "CR",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "Nel nordovest del Costa Rica, Guanacaste si estende dal Pacifico verso le pianure del bacino caraibico.",
+    "In northwestern Costa Rica, the Guanacaste protected area extends from the Pacific toward the Caribbean lowlands.",
+    "https://whc.unesco.org/en/list/928/",
+    "UNESCO, Guanacaste",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "orography",
+    "orografia",
+    "orography",
+    "Nel settore montano del sito di Guanacaste, il Rincón de la Vieja raggiunge 1.916 m.",
+    "Within the mountainous part of Guanacaste, Rincón de la Vieja reaches 1,916 m.",
+    "https://whc.unesco.org/en/list/928/",
+    "UNESCO, Guanacaste",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Guanacaste tutela foreste tropicali secche, importanti per la conservazione di specie vegetali e animali.",
+    "Guanacaste protects tropical dry forests important for plant and animal conservation.",
+    "https://whc.unesco.org/en/list/928/",
+    "UNESCO, Guanacaste",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "KH",
+  [
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Ad Angkor sono conservate opere idrauliche khmer, tra cui bacini artificiali e canali.",
+    "At Angkor, surviving Khmer waterworks include artificial reservoirs and canals.",
+    "https://whc.unesco.org/en/list/668/",
+    "UNESCO, Angkor",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "urban",
+    "città",
+    "urban geography",
+    "Angkor conserva le tracce di diversi impianti urbani delle antiche capitali khmer.",
+    "Angkor preserves distinct urban layouts of successive Khmer capitals.",
+    "https://whc.unesco.org/en/list/668/",
+    "UNESCO, Angkor",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "Nel parco archeologico di Angkor vivono comunità rurali che praticano anche la risicoltura.",
+    "Rural communities living within Angkor Archaeological Park engage in rice farming.",
+    "https://whc.unesco.org/en/list/668/",
+    "UNESCO, Angkor",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "LK",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "Le aree protette degli Altipiani centrali si trovano nel settore centro-meridionale dello Sri Lanka.",
+    "The protected Central Highlands lie in south-central Sri Lanka.",
+    "https://whc.unesco.org/en/list/1203/",
+    "UNESCO, Central Highlands",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "orography",
+    "orografia",
+    "orography",
+    "Negli Altipiani centrali dello Sri Lanka le foreste montane si sviluppano su rilievi che raggiungono circa 2.500 m.",
+    "Mountain forests in Sri Lanka’s Central Highlands occupy terrain reaching about 2,500 m.",
+    "https://whc.unesco.org/en/list/1203/",
+    "UNESCO, Central Highlands",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Le foreste degli Altipiani centrali ospitano specie endemiche, tra cui il leopardo dello Sri Lanka.",
+    "Central Highlands forests provide habitat for endemic wildlife, including the Sri Lankan leopard.",
+    "https://whc.unesco.org/en/list/1203/",
+    "UNESCO, Central Highlands",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "NA",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "Nel mare di sabbia del Namib le dune si alternano a pianure ghiaiose e rilievi rocciosi isolati.",
+    "Namibia’s sand sea contains dunes interspersed with gravel plains and isolated rocky hills.",
+    "https://whc.unesco.org/en/list/1430/",
+    "UNESCO, Namib Sand Sea",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "climatology",
+    "clima",
+    "climatology",
+    "Nel sito desertico costiero del Namib, la nebbia costituisce la principale fonte di acqua.",
+    "Fog supplies most of the water in the coastal desert of the Namib Sand Sea property.",
+    "https://whc.unesco.org/en/list/1430/",
+    "UNESCO, Namib Sand Sea",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "geology",
+    "geologia",
+    "geology",
+    "Le dune del sito del Namib si sono formate da sedimenti trasportati da fiumi, correnti marine e vento.",
+    "River transport, ocean currents and wind contribute sediment to the dunes of the Namib Sand Sea.",
+    "https://whc.unesco.org/en/list/1430/",
+    "UNESCO, Namib Sand Sea",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "OM",
+  [
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Gli aflaj dell’Oman distribuiscono per gravità l’acqua da sorgenti e altre risorse idriche alle coltivazioni e agli abitati.",
+    "Oman’s aflaj convey water by gravity from springs and other water sources to farms and settlements.",
+    "https://whc.unesco.org/en/list/1207/",
+    "UNESCO, Aflaj Irrigation Systems",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "Nelle comunità degli aflaj l’accesso all’acqua irrigua è regolato tradizionalmente mediante turni temporali.",
+    "In aflaj communities, irrigation access is traditionally allocated through time-based shares.",
+    "https://whc.unesco.org/en/list/1207/",
+    "UNESCO, Aflaj Irrigation Systems",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "urban",
+    "città",
+    "urban geography",
+    "Nei paesaggi degli aflaj, la scarsità di terreno coltivabile ha favorito anche insediamenti sui versanti montani.",
+    "In aflaj landscapes, limited farmland has also encouraged settlement on mountain slopes.",
+    "https://whc.unesco.org/en/list/1207/",
+    "UNESCO, Aflaj Irrigation Systems",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "SN",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "Il parco del Djoudj occupa una zona umida di circa 16.000 ettari nel delta del fiume Senegal.",
+    "Djoudj protects about 16,000 hectares of wetland in the Senegal River delta.",
+    "https://whc.unesco.org/en/list/25/",
+    "UNESCO, Djoudj",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "La zona umida del Djoudj comprende laghi, corsi d’acqua e rami fluviali inattivi.",
+    "Djoudj’s wetland includes lakes, streams and backwaters.",
+    "https://whc.unesco.org/en/list/25/",
+    "UNESCO, Djoudj",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Il Djoudj è una tappa migratoria per uccelli che hanno attraversato il Sahara.",
+    "Djoudj provides a migration stop for birds after crossing the Sahara.",
+    "https://whc.unesco.org/en/list/25/",
+    "UNESCO, Djoudj",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ]
+]);
+export const breadthCodes=Object.freeze([...breadthRows.keys()].sort());
+const corpus=composeEditorialRows([['IT',rows],['FR',franceRows],['ES',spainRows],['DE',germanyRows],...lldcCodes.map(code=>[code,lldcRows]),...sidsCodes.map(code=>[code,sidsRows]),...euContextCodes.map(code=>[code,euRows(code)]),...geoscienceRows,...regionalExtensionRows,...landscapeRows,...urbanHistoryRows,...hydrologyRows,...culturalLandscapeRows,...breadthRows]);
 // Exact localized topic aliases only; English evidence remains explicitly labelled as English.
 const topicAliases=Object.freeze({
  fr:Object.freeze({'géographie physique':'physical geography','orographie':'orography','hydrologie':'hydrology','océanographie':'oceanography','géologie':'geology','climatologie':'climatology','biogéographie':'biogeography','capitale':'capital','économie':'economy','géographie humaine':'human geography','géographie urbaine':'urban geography','géographie historique':'historical geography','union européenne':'european union','zone euro':'euro area','accès aux ports maritimes':'access to seaports','sids':'sids'}),
