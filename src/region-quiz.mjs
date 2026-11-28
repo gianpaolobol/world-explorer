@@ -28,7 +28,7 @@ export function makeQuestion(memory,now=Date.now(),random=Math.random){
  return Object.freeze({code:c.code,answer,options:Object.freeze(shuffle([answer,...others],random))});
 }
 export function gradeQuestion(question,choice,memory,now=Date.now()){
- if(!question||!known.has(question.code)||question.answer!==regionOf(question.code)||!Array.isArray(question.options)||question.options.length!==4||new Set(question.options).size!==4||!question.options.every(x=>regionCodes.includes(x))||!question.options.includes(question.answer)||!question.options.includes(choice))throw new RangeError('Invalid answer');
+ if(!question||!known.has(question.code)||question.answer!==regionOf(question.code)||!Array.isArray(question.options)||question.options.length!==4||new Set(question.options).size!==4||![...question.options].every(x=>regionCodes.includes(x))||!question.options.includes(question.answer)||!question.options.includes(choice))throw new RangeError('Invalid answer');
  const correct=choice===question.answer;
  const previous=memory[question.code]||{};
  // Bound counters to keep persisted JSON safe even if local storage is edited.
