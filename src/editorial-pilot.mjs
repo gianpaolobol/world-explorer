@@ -2179,7 +2179,341 @@ const additionalHeritageRows=new Map([
  ]
 ]);
 export const additionalHeritageCodes=Object.freeze([...additionalHeritageRows.keys()].sort());
-const corpus=composeEditorialRows([['IT',rows],['FR',franceRows],['ES',spainRows],['DE',germanyRows],...lldcCodes.map(code=>[code,lldcRows]),...sidsCodes.map(code=>[code,sidsRows]),...euContextCodes.map(code=>[code,euRows(code)]),...geoscienceRows,...regionalExtensionRows,...landscapeRows,...urbanHistoryRows,...hydrologyRows,...culturalLandscapeRows,...breadthRows,...additionalLandscapeRows,...additionalHeritageRows]);
+const africanEuropeanRows=new Map([
+ [
+  "AL",
+  [
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "Berat fu a lungo un centro di artigiani e mercanti.",
+    "Craftspeople and merchants historically shaped Berat's community.",
+    "https://whc.unesco.org/en/list/569/",
+    "UNESCO, Berat and Gjirokastra",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "urban",
+    "città",
+    "urban geography",
+    "A Berat le abitazioni tradizionali sono disposte a gradoni lungo i pendii.",
+    "Traditional housing in Berat follows the hillside in tiers.",
+    "https://whc.unesco.org/en/list/569/",
+    "UNESCO, Berat and Gjirokastra",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Gran parte della fortezza di Berat risale al XIII secolo.",
+    "Much of Berat's surviving fortress dates to the thirteenth century.",
+    "https://whc.unesco.org/en/list/569/",
+    "UNESCO, Berat and Gjirokastra",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "BA",
+  [
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "La Neretva attraversa la valle in cui sorge il centro storico di Mostar.",
+    "The historic centre of Mostar straddles the Neretva in its deeply incised valley.",
+    "https://whc.unesco.org/en/list/946/",
+    "UNESCO, Mostar",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "urban",
+    "città",
+    "urban geography",
+    "Mostar si sviluppò intorno a un attraversamento fluviale lungo una via terrestre.",
+    "Mostar grew around a river crossing on a land route.",
+    "https://whc.unesco.org/en/list/946/",
+    "UNESCO, Mostar",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Il ponte storico di Mostar fu ricostruito nel 2004.",
+    "Reconstruction of Mostar's historic bridge was completed in 2004.",
+    "https://whc.unesco.org/en/list/946/",
+    "UNESCO, Mostar",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "BY",
+  [
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Il complesso forestale di Białowieża, condiviso con la Polonia, occupa lo spartiacque fra i bacini del Baltico e del Mar Nero.",
+    "The forest complex shared with Poland at Białowieża lies on the divide between the Baltic and Black Sea drainage basins.",
+    "https://whc.unesco.org/en/list/33/",
+    "UNESCO, Białowieża Forest",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "La foresta transfrontaliera di Białowieża tutela un importante nucleo di bisonti europei.",
+    "The protected forest shared by Belarus and Poland at Białowieża supports European bison.",
+    "https://whc.unesco.org/en/list/33/",
+    "UNESCO, Białowieża Forest",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "La costruzione del castello di Mir iniziò alla fine del XV secolo.",
+    "Work on Mir Castle began in the late fifteenth century.",
+    "https://whc.unesco.org/en/list/625/",
+    "UNESCO, Mir Castle",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "CD",
+  [
+   [
+    "orography",
+    "orografia",
+    "orography",
+    "Nel massiccio dei Rwenzori condiviso con l’Uganda, il parco del Virunga raggiunge il Pic Marguerite a 5109 metri.",
+    "In the Rwenzori massif shared with Uganda, Virunga National Park reaches the 5,109-metre Margherita Peak.",
+    "https://whc.unesco.org/en/list/63/",
+    "UNESCO, Virunga National Park",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "geology",
+    "geologia",
+    "geology",
+    "L’estensione della crosta terrestre ha favorito la formazione del massiccio vulcanico nel settore meridionale del parco del Virunga.",
+    "Crustal extension helped form the volcanic massif in southern Virunga National Park.",
+    "https://whc.unesco.org/en/list/63/",
+    "UNESCO, Virunga National Park",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Nel parco del Virunga si incontrano ambienti palustri, foreste montane e vegetazione afroalpina.",
+    "Virunga National Park includes marsh habitats, mountain forests and Afro-alpine vegetation.",
+    "https://whc.unesco.org/en/list/63/",
+    "UNESCO, Virunga National Park",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "CG",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "Il massiccio di Odzala-Kokoua si trova nella transizione fra le regioni forestali della Bassa Guinea e del Congo.",
+    "Odzala-Kokoua lies in the transition between Lower Guinean and Congolese forest regions.",
+    "https://whc.unesco.org/en/list/692/",
+    "UNESCO, Odzala-Kokoua",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Odzala-Kokoua costituisce un’area di conservazione importante per gli elefanti di foresta.",
+    "Odzala-Kokoua is an important conservation area for forest elephants.",
+    "https://whc.unesco.org/en/list/692/",
+    "UNESCO, Odzala-Kokoua",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "CI",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "Il parco della Comoé occupa un’ampia area nel nord-est della Costa d’Avorio.",
+    "Comoé National Park occupies an extensive area in northeastern Côte d’Ivoire.",
+    "https://whc.unesco.org/en/list/227/",
+    "UNESCO, Comoé National Park",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Il fiume Comoé attraversa il parco omonimo e favorisce la presenza locale di vegetazione di ambienti più umidi.",
+    "The Comoé River crosses its namesake park, enabling vegetation associated with wetter environments to grow locally.",
+    "https://whc.unesco.org/en/list/227/",
+    "UNESCO, Comoé National Park",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Nel parco della Comoé sono presenti sia savane arbustive sia nuclei di foresta densa.",
+    "Shrub savanna and pockets of dense forest occur within Comoé National Park.",
+    "https://whc.unesco.org/en/list/227/",
+    "UNESCO, Comoé National Park",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "CM",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "La riserva del Dja appartiene al sistema di foreste pluviali del bacino del Congo.",
+    "The Dja reserve forms part of the Congo Basin rainforest system.",
+    "https://whc.unesco.org/en/list/407/",
+    "UNESCO, Dja Faunal Reserve",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Il corso del Dja circonda quasi completamente la riserva faunistica omonima.",
+    "The Dja River encloses nearly the entire perimeter of the faunal reserve.",
+    "https://whc.unesco.org/en/list/407/",
+    "UNESCO, Dja Faunal Reserve",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Fra i primati tutelati nella riserva del Dja figurano gorilla di pianura occidentali e scimpanzé.",
+    "Western lowland gorillas and chimpanzees are among the primates protected in the Dja reserve.",
+    "https://whc.unesco.org/en/list/407/",
+    "UNESCO, Dja Faunal Reserve",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "GH",
+  [
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "Nei santuari tradizionali asante presso Kumasi si conservano pratiche religiose legate alla consultazione delle divinità.",
+    "Traditional Asante shrines near Kumasi retain religious practices involving consultation of deities.",
+    "https://whc.unesco.org/en/list/35/",
+    "UNESCO, Asante Traditional Buildings",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Gli edifici tradizionali asante presso Kumasi testimoniano la civiltà che raggiunse il suo apice nel XVIII secolo.",
+    "Traditional buildings near Kumasi preserve evidence of Asante civilisation at its eighteenth-century height.",
+    "https://whc.unesco.org/en/list/35/",
+    "UNESCO, Asante Traditional Buildings",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "climatology",
+    "clima",
+    "climatology",
+    "L’umidità e le forti piogge del clima tropicale rappresentano fattori di degrado per le strutture in terra degli edifici asante tutelati.",
+    "Tropical humidity and heavy rain contribute to deterioration of earthen structures at the protected Asante buildings.",
+    "https://whc.unesco.org/en/list/35/",
+    "UNESCO, Asante Traditional Buildings",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "NG",
+  [
+   [
+    "orography",
+    "orografia",
+    "orography",
+    "L’insediamento storico di Sukur si trova su un’altura a circa 1045 metri sul livello del mare.",
+    "The historic settlement of Sukur occupies elevated ground at around 1,045 metres above sea level.",
+    "https://whc.unesco.org/en/list/938/",
+    "UNESCO, Sukur Cultural Landscape",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "economic",
+    "economia",
+    "economy",
+    "Sukur conserva tracce di una tradizione di produzione del ferro e di scambi commerciali documentata dal XVI secolo.",
+    "Sukur preserves evidence of ironworking and trade documented from the sixteenth century.",
+    "https://whc.unesco.org/en/list/938/",
+    "UNESCO, Sukur Cultural Landscape",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "Nel paesaggio di Sukur campi terrazzati e percorsi lastricati testimoniano l’adattamento delle comunità ai versanti.",
+    "Farm terraces and paved paths at Sukur reflect how local communities adapted to the hillside.",
+    "https://whc.unesco.org/en/list/938/",
+    "UNESCO, Sukur Cultural Landscape",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ]
+]);
+export const africanEuropeanCodes=Object.freeze([...africanEuropeanRows.keys()].sort());
+const corpus=composeEditorialRows([['IT',rows],['FR',franceRows],['ES',spainRows],['DE',germanyRows],...lldcCodes.map(code=>[code,lldcRows]),...sidsCodes.map(code=>[code,sidsRows]),...euContextCodes.map(code=>[code,euRows(code)]),...geoscienceRows,...regionalExtensionRows,...landscapeRows,...urbanHistoryRows,...hydrologyRows,...culturalLandscapeRows,...breadthRows,...additionalLandscapeRows,...additionalHeritageRows,...africanEuropeanRows]);
 // Exact localized topic aliases only; English evidence remains explicitly labelled as English.
 const topicAliases=Object.freeze({
  fr:Object.freeze({'géographie physique':'physical geography','orographie':'orography','hydrologie':'hydrology','océanographie':'oceanography','géologie':'geology','climatologie':'climatology','biogéographie':'biogeography','capitale':'capital','économie':'economy','géographie humaine':'human geography','géographie urbaine':'urban geography','géographie historique':'historical geography','union européenne':'european union','zone euro':'euro area','accès aux ports maritimes':'access to seaports','sids':'sids'}),
