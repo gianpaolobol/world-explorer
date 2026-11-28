@@ -85,3 +85,22 @@ test('lightweight local model is allowed without changing the fixed endpoint',as
  });
  assert.equal(await fn(input,evidenceFor(input)),'{"ids":["region"]}');
 });
+
+test('exact source-backed matches survive model omissions and unrelated additions',async()=>{
+ const cases=[
+  [input,'region'],
+  [{code:'FR',language:'it',question:'popolazione'},'wdi-SP.POP.TOTL'],
+  [{code:'PK',language:'en',question:'urban geography'},'pk-urban'],
+  [{code:'SA',language:'fr',question:'géographie humaine'},'sa-human']
+ ];
+ for(const [query,id] of cases){
+  const expected=await answerGuide(query);
+  assert.deepEqual(expected.evidence.map(x=>x.id),[id]);
+  const other=evidenceFor(query).find(x=>x.id!==id).id;
+  for(const selected of [[],[other],[id,other],[other,id],[id]]){
+   const result=await answerGuide(query,async()=>JSON.stringify({ids:selected}));
+   assert.deepEqual(result.evidence,expected.evidence);
+   assert.equal(result.mode,selected.includes(id)?'ollama':'fallback');
+  }
+ }
+});
