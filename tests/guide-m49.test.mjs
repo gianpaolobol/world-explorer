@@ -40,3 +40,13 @@ test('M49 exact matches survive unrelated model output; unsupported bare dated q
  }
  assert.equal(calls,languages.length);
 });
+
+test('M49 queries retain ASCII period punctuation and normalize composed or decomposed input',async()=>{
+ for(const [language,pair] of Object.entries(questions)){
+  for(const [i,id] of ['region','method'].entries()){
+   const q=pair[i].replace(/[?？！؟]+$/u,'');
+   const result=await answerGuide({code:'IT',language,question:q.normalize('NFD')+'.'});
+   assert.deepEqual(result.evidence.map(x=>x.id),[id]);
+  }
+ }
+});
