@@ -49,7 +49,12 @@ export async function answerGuide(input,select){
  if(select){
   try{
    const parsed=parseSelection(await select(valid,items),items);
-   if(parsed===null)mode='fallback';else{ids=parsed;mode='ollama';}
+   if(parsed===null)mode='fallback';
+   else if(ids.length){
+    // An exact, source-backed atlas match is authoritative. A model may confirm it,
+    // but may not erase it or append unrelated evidence to the exact answer.
+    mode=ids.every(id=>parsed.includes(id))?'ollama':'fallback';
+   }else{ids=parsed;mode='ollama';}
   }catch{mode='fallback';}
  }
  return {mode,evidence:ids.map(id=>items.find(x=>x.id===id)),status:ids.length?'evidence':'insufficient'};
