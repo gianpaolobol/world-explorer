@@ -56,7 +56,7 @@ test('Chromium offline atlas: navigation, language, quiz, guide, relief and disa
   assert.equal(await page.locator('#profileFacts a').count(),12);
   assert.match(await page.locator('#profileStatus').textContent(),/revisione indipendente mancante/);
   await page.locator('#editorialCoverage summary').click();
-  assert.match(await page.locator('#editorialCoverageStatus').textContent(),/411 \/ 2340/);
+  assert.match(await page.locator('#editorialCoverageStatus').textContent(),/429 \/ 2340/);
   assert.equal(await page.locator('#editorialCoverageList li').count(),12);
   await page.locator('#editorialFilter').selectOption('human');
   assert.deepEqual((await page.locator('#editorialDestination option').evaluateAll(options=>options.map(o=>o.value))).sort(),['CL','DE','DZ','ES','FR','ID','IR','IT','KH','MA','MX','OM','PE','PH','SA','YE']);
