@@ -56,10 +56,10 @@ test('Chromium offline atlas: navigation, language, quiz, guide, relief and disa
   assert.equal(await page.locator('#profileFacts a').count(),12);
   assert.match(await page.locator('#profileStatus').textContent(),/revisione indipendente mancante/);
   await page.locator('#editorialCoverage summary').click();
-  assert.match(await page.locator('#editorialCoverageStatus').textContent(),/360 \/ 2340/);
+  assert.match(await page.locator('#editorialCoverageStatus').textContent(),/381 \/ 2340/);
   assert.equal(await page.locator('#editorialCoverageList li').count(),12);
   await page.locator('#editorialFilter').selectOption('human');
-  assert.deepEqual((await page.locator('#editorialDestination option').evaluateAll(options=>options.map(o=>o.value))).sort(),['DE','ES','FR','ID','IT','MX','PE','PH']);
+  assert.deepEqual((await page.locator('#editorialDestination option').evaluateAll(options=>options.map(o=>o.value))).sort(),['CL','DE','ES','FR','ID','IT','KH','MX','OM','PE','PH']);
   assert.match(await page.locator('#profileMissing').textContent(),/Tutte le discipline/);
   for(const [locale,label] of [['en','Go to destination'],['fr','Aller à la destination'],['de','Zum Ziel'],['es','Ir al destino'],['pt','Ir para o destino'],['ja','Go to destination']]){
    await page.locator('#lang').selectOption(locale);
@@ -67,9 +67,14 @@ test('Chromium offline atlas: navigation, language, quiz, guide, relief and disa
    assert.equal(await page.locator('#editorialFilter').getAttribute('lang'),locale==='ja'?'en':locale);
    assert.equal(await page.locator('#editorialDestination').getAttribute('lang'),locale);
    assert.equal(await page.locator('#editorialFilter').inputValue(),'human');
-   assert.deepEqual((await page.locator('#editorialDestination option').evaluateAll(options=>options.map(o=>o.value))).sort(),['DE','ES','FR','ID','IT','MX','PE','PH']);
+   assert.deepEqual((await page.locator('#editorialDestination option').evaluateAll(options=>options.map(o=>o.value))).sort(),['CL','DE','ES','FR','ID','IT','KH','MX','OM','PE','PH']);
   }
   await page.locator('#lang').selectOption('it');
+  await page.locator('#editorialDestination').selectOption('OM');
+  await page.locator('#editorialGo').click();
+  assert.equal(await page.locator('#place').inputValue(),String(countries.findIndex(c=>c.code==='OM')));
+  assert.equal(await page.locator('#profileFacts a').count(),3);
+  assert.match(await page.locator('#profileFacts').textContent(),/aflaj/);
   await page.locator('#editorialDestination').selectOption('ID');
   await page.locator('#editorialGo').click();
   assert.equal(await page.locator('#place').inputValue(),String(countries.findIndex(c=>c.code==='ID')));
