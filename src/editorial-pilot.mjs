@@ -1948,7 +1948,238 @@ const additionalLandscapeRows=new Map([
  ]
 ]);
 export const additionalLandscapeCodes=Object.freeze([...additionalLandscapeRows.keys()].sort());
-const corpus=composeEditorialRows([['IT',rows],['FR',franceRows],['ES',spainRows],['DE',germanyRows],...lldcCodes.map(code=>[code,lldcRows]),...sidsCodes.map(code=>[code,sidsRows]),...euContextCodes.map(code=>[code,euRows(code)]),...geoscienceRows,...regionalExtensionRows,...landscapeRows,...urbanHistoryRows,...hydrologyRows,...culturalLandscapeRows,...breadthRows,...additionalLandscapeRows]);
+const additionalHeritageRows=new Map([
+ [
+  "AE",
+  [
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "A Hili, nel sito di Al Ain, è documentato un sistema di irrigazione aflaj risalente all’età del ferro.",
+    "At Hili in Al Ain, archaeological evidence documents an Iron Age aflaj irrigation system.",
+    "https://whc.unesco.org/en/list/1343/",
+    "UNESCO, Al Ain",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "I siti di Al Ain testimoniano il passaggio a comunità sedentarie in un ambiente desertico.",
+    "Al Ain’s sites document the transition to settled communities in a desert environment.",
+    "https://whc.unesco.org/en/list/1343/",
+    "UNESCO, Al Ain",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Nell’area di Al Ain sono conservate tombe circolari in pietra databili intorno al 2500 a.C.",
+    "The Al Ain area preserves circular stone burial structures dating to around 2500 BCE.",
+    "https://whc.unesco.org/en/list/1343/",
+    "UNESCO, Al Ain",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "BH",
+  [
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Il sito di Qal’at al-Bahrain conserva livelli archeologici che documentano l’occupazione a partire da circa il 2300 a.C.",
+    "Archaeological layers at Qal’at al-Bahrain record occupation beginning around 2300 BCE.",
+    "https://whc.unesco.org/en/list/1192/",
+    "UNESCO, Qal’at al-Bahrain",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "economic",
+    "economia",
+    "economy",
+    "L’antico porto di Qal’at al-Bahrain collegava la produzione agricola locale alle reti mercantili del Golfo.",
+    "The ancient port of Qal’at al-Bahrain linked local farming to Gulf trading networks.",
+    "https://whc.unesco.org/en/list/1192/",
+    "UNESCO, Qal’at al-Bahrain",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "urban",
+    "città",
+    "urban geography",
+    "Gli scavi del sito di Qal’at al-Bahrain hanno individuato strutture abitative, commerciali e religiose.",
+    "Excavations at Qal’at al-Bahrain have identified residential, commercial and religious structures.",
+    "https://whc.unesco.org/en/list/1192/",
+    "UNESCO, Qal’at al-Bahrain",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "GT",
+  [
+   [
+    "physical",
+    "territorio",
+    "physical geography",
+    "Il parco di Tikal si trova nel Petén settentrionale, entro il più ampio sistema forestale maya.",
+    "Tikal National Park lies in northern Petén within the wider Maya Forest.",
+    "https://whc.unesco.org/en/list/64/",
+    "UNESCO, Tikal",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "Nel parco di Tikal coesistono zone umide, savane e foreste tropicali.",
+    "Tikal National Park contains wetlands, savannas and tropical forests.",
+    "https://whc.unesco.org/en/list/64/",
+    "UNESCO, Tikal",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "I resti archeologici di Tikal testimoniano lo sviluppo e il declino di un importante centro urbano maya.",
+    "Tikal’s archaeological remains document the rise and decline of a major Maya urban centre.",
+    "https://whc.unesco.org/en/list/64/",
+    "UNESCO, Tikal",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "KE",
+  [
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Il lago Turkana occupa una depressione della Rift Valley e si estende prevalentemente in direzione nord-sud.",
+    "Lake Turkana occupies a Rift Valley depression and extends predominantly north to south.",
+    "https://whc.unesco.org/en/list/801/",
+    "UNESCO, Lake Turkana National Parks",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "geology",
+    "geologia",
+    "geology",
+    "I depositi fossiliferi di Koobi Fora sono importanti per ricostruire gli ambienti del passato.",
+    "Fossil-bearing deposits at Koobi Fora are important for reconstructing past environments.",
+    "https://whc.unesco.org/en/list/801/",
+    "UNESCO, Lake Turkana National Parks",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "biogeography",
+    "biogeografia",
+    "biogeography",
+    "I parchi del lago Turkana offrono siti riproduttivi al coccodrillo del Nilo e aree di sosta agli uccelli acquatici migratori.",
+    "Lake Turkana’s parks provide breeding habitat for Nile crocodiles and stopover areas for migratory waterbirds.",
+    "https://whc.unesco.org/en/list/801/",
+    "UNESCO, Lake Turkana National Parks",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "LB",
+  [
+   [
+    "orography",
+    "orografia",
+    "orography",
+    "La foresta dei Cedri di Dio sul monte Makmel si trova tra circa 1900 e 2050 metri di quota.",
+    "The Cedars of God forest on Mount Makmel lies at roughly 1900–2050 metres elevation.",
+    "https://whc.unesco.org/en/list/850/",
+    "UNESCO, Qadisha and Cedars of God",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Il fiume Qadisha attraversa l’omonima valle nel Libano settentrionale.",
+    "The Qadisha River flows through its namesake valley in northern Lebanon.",
+    "https://whc.unesco.org/en/list/850/",
+    "UNESCO, Qadisha and Cedars of God",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "human",
+    "geografia umana",
+    "human geography",
+    "Nella valle di Qadisha sopravvivono terrazzamenti agricoli legati alle comunità monastiche e rurali.",
+    "Agricultural terraces associated with monastic and rural communities survive in the Qadisha Valley.",
+    "https://whc.unesco.org/en/list/850/",
+    "UNESCO, Qadisha and Cedars of God",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ],
+ [
+  "TH",
+  [
+   [
+    "urban",
+    "città",
+    "urban geography",
+    "L’antica Ayutthaya era organizzata con una rete pianificata di strade, canali e fossati.",
+    "Ancient Ayutthaya was organised around a planned network of roads, canals and moats.",
+    "https://whc.unesco.org/en/list/576/",
+    "UNESCO, Ayutthaya",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "hydrology",
+    "idrografia",
+    "hydrology",
+    "Il sito storico di Ayutthaya occupa un’isola delimitata da tre fiumi che collegavano la città al mare.",
+    "Historic Ayutthaya occupies an island bounded by three rivers that linked the city to the sea.",
+    "https://whc.unesco.org/en/list/576/",
+    "UNESCO, Ayutthaya",
+    null,
+    "2026-11-28"
+   ],
+   [
+    "historical",
+    "storia",
+    "historical geography",
+    "Fondata intorno al 1350, Ayutthaya fu la seconda capitale del regno siamese dopo Sukhothai.",
+    "Founded around 1350, Ayutthaya became the second capital of the Siamese kingdom after Sukhothai.",
+    "https://whc.unesco.org/en/list/576/",
+    "UNESCO, Ayutthaya",
+    null,
+    "2026-11-28"
+   ]
+  ]
+ ]
+]);
+export const additionalHeritageCodes=Object.freeze([...additionalHeritageRows.keys()].sort());
+const corpus=composeEditorialRows([['IT',rows],['FR',franceRows],['ES',spainRows],['DE',germanyRows],...lldcCodes.map(code=>[code,lldcRows]),...sidsCodes.map(code=>[code,sidsRows]),...euContextCodes.map(code=>[code,euRows(code)]),...geoscienceRows,...regionalExtensionRows,...landscapeRows,...urbanHistoryRows,...hydrologyRows,...culturalLandscapeRows,...breadthRows,...additionalLandscapeRows,...additionalHeritageRows]);
 // Exact localized topic aliases only; English evidence remains explicitly labelled as English.
 const topicAliases=Object.freeze({
  fr:Object.freeze({'géographie physique':'physical geography','orographie':'orography','hydrologie':'hydrology','océanographie':'oceanography','géologie':'geology','climatologie':'climatology','biogéographie':'biogeography','capitale':'capital','économie':'economy','géographie humaine':'human geography','géographie urbaine':'urban geography','géographie historique':'historical geography','union européenne':'european union','zone euro':'euro area','accès aux ports maritimes':'access to seaports','sids':'sids'}),
