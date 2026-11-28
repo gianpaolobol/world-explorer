@@ -219,6 +219,17 @@ test('Chromium offline atlas: navigation, language, quiz, guide, relief and disa
   page.off('dialog',onStaleDialog);
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('world-explorer-region-quiz-v1'))),{});
   assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),statKey),statRestored);
+  // A blocked localStorage must not falsely report a durable restore.
+  await page.evaluate(()=>{window.__originalQuizStorageSet=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('blocked fixture','QuotaExceededError');};});
+  page.once('dialog',d=>d.accept());
+  await page.locator('#quizImport').setInputFiles(quizFile({version:1,topic:'region',memory:restored}));
+  await page.waitForFunction(()=>document.querySelector('#quizImportStatus').textContent.includes('solo per questa sessione'));
+  assert.match(await page.locator('#quizStats').textContent(),/2 \/ 195/);
+  assert.match(await page.locator('#quizStorage').textContent(),/non disponibile/);
+  await page.evaluate(()=>{Storage.prototype.setItem=window.__originalQuizStorageSet;});
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('world-explorer-region-quiz-v1'))),{});
+  await page.reload();
+  assert.match(await page.locator('#quizStats').textContent(),/0 \/ 195/);
   // Reload intentionally resets the selected country; select Italy for the scoped corpus.
   await page.locator('#place').selectOption(it);
   await page.locator('#guide summary').click();
