@@ -60,7 +60,7 @@ test('region backups roundtrip strictly, accept nonempty legacy files and reject
 test('region grading rejects malformed and forged option lists without changing local memory',()=>{
  const memory=loadMemory(null),q=makeQuestion(memory,0,()=>0.5);
  const incorrect=q.options.find(x=>x!==q.answer);
- const invalid=[null,undefined,[],[q.answer],Array(4).fill(q.answer),[q.answer,incorrect,incorrect,'999'],q.options.map(x=>x===q.answer?'999':x),[...q.options,'999'],q.options.join(',')];
+ const invalid=[null,undefined,[],[q.answer],Array(4).fill(q.answer),[q.answer,incorrect,incorrect,'999'],q.options.map(x=>x===q.answer?'999':x),[...q.options,'999'],q.options.join(','),[q.answer,...q.options.filter(x=>x!==q.answer).slice(0,2),,]];
  for(const options of invalid){
   assert.throws(()=>gradeQuestion({...q,options},q.answer,memory,0),RangeError);
   assert.deepEqual(Object.keys(memory),[]);
