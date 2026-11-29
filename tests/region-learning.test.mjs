@@ -56,3 +56,29 @@ test('region backups roundtrip strictly, accept nonempty legacy files and reject
  }
  assert.throws(()=>importMemory(backup,'statistics',loadMemory),RangeError);
 });
+
+test('region grading rejects malformed and forged option lists without changing local memory',()=>{
+ const memory=loadMemory(null),q=makeQuestion(memory,0,()=>0.5);
+ const incorrect=q.options.find(x=>x!==q.answer);
+ const invalid=[null,undefined,[],[q.answer],Array(4).fill(q.answer),[q.answer,incorrect,incorrect,'999'],q.options.map(x=>x===q.answer?'999':x),[...q.options,'999'],q.options.join(','),[q.answer,...q.options.filter(x=>x!==q.answer).slice(0,2),,]];
+ for(const options of invalid){
+  assert.throws(()=>gradeQuestion({...q,options},q.answer,memory,0),RangeError);
+  assert.deepEqual(Object.keys(memory),[]);
+ }
+ assert.throws(()=>gradeQuestion({...q,options:[q.answer,...q.options.filter(x=>x!==q.answer).slice(0,2),'999']},q.answer,memory,0),RangeError);
+ assert.deepEqual(Object.keys(memory),[]);
+ assert.equal(gradeQuestion(q,incorrect,memory,0),false);
+ assert.equal(memory[q.code].wrong,1);
+});
+test('every regional quiz task has a valid unique answer and can be graded without future repeats',()=>{
+ const memory=loadMemory(null),seen=new Set();
+ for(let i=0;i<195;i++){
+  const q=makeQuestion(memory,0,()=>0.5);
+  assert.ok(q&&!seen.has(q.code));seen.add(q.code);
+  assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);
+  assert.ok(q.options.every(x=>regionCodes.includes(x)));
+  assert.equal(gradeQuestion(q,q.answer,memory,0),true);
+ }
+ assert.equal(makeQuestion(memory,0,()=>0.5),null);
+ assert.equal(quizStats(memory,0).practiced,195);
+});

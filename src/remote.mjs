@@ -10,21 +10,23 @@ export function privateIPv4(ip){
  const [a,b]=ip.split('.').map(Number);
  return a===10||a===172&&b>=16&&b<=31||a===192&&b===168;
 }
-export function createRemoteState({now=Date.now,random=()=>randomBytes(24).toString('hex')}={}){
- let token=null,expires=0,queue=[],last=-Infinity;
- function revoke(){token=null;expires=0;queue=[];last=-Infinity;}
- function active(){if(token&&now()>=expires)revoke();return token!==null;}
+export function createRemoteState({now=Date.now,elapsed=now===Date.now?()=>performance.now():now,random=()=>randomBytes(24).toString('hex')}={}){
+ // Wall time is reported to the UI; monotonic time bounds authorization and queue lifetime.
+ let token=null,expires=0,deadline=0,queue=[],last=-Infinity;
+ function fresh(x,t,wall){return t-x.at<5000&&wall-x.wall<5000;}
+ function revoke(){token=null;expires=0;deadline=0;queue=[];last=-Infinity;}
+ function active(){if(token&&(now()>=expires||elapsed()>=deadline))revoke();return token!==null;}
  return {
-  pair(){revoke();token=random();if(!/^[a-f0-9]{48}$/.test(token)){revoke();throw new Error('invalid random token');}expires=now()+15*60*1000;return {token,expires};},
+  pair(){revoke();token=random();if(!/^[a-f0-9]{48}$/.test(token)){revoke();throw new Error('invalid random token');}expires=now()+15*60*1000;deadline=elapsed()+15*60*1000;return {token,expires};},
   revoke,active,
   accept(header,command){
    if(!active()||typeof header!=='string'||!/^Bearer [a-f0-9]{48}$/.test(header)||!timingSafeEqual(Buffer.from(header.slice(7)),Buffer.from(token)))return 401;
    if(!commands.includes(command))return 400;
-   const t=now();queue=queue.filter(x=>t-x.at<5000);
+   const t=elapsed(),wall=now();queue=queue.filter(x=>fresh(x,t,wall));
    if(queue.length>=8||t-last<250)return 429;
-   last=t;queue.push({command,at:t});return 202;
+   last=t;queue.push({command,at:t,wall});return 202;
   },
-  drain(){if(!active())return {active:false,commands:[]};const t=now(),result=queue.filter(x=>t-x.at<5000).map(x=>x.command);queue=[];return {active:true,commands:result};}
+  drain(){if(!active())return {active:false,commands:[]};const t=elapsed(),wall=now(),result=queue.filter(x=>fresh(x,t,wall)).map(x=>x.command);queue=[];return {active:true,commands:result};}
  };
 }
 const root=new URL('../',import.meta.url);

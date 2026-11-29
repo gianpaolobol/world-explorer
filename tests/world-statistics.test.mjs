@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {countryMap,parseIndicator,statisticsFor,YEAR,INDICATORS,indicatorYear} from '../src/world-statistics.mjs';
+import {countryMap,parseIndicator,statisticsFor,YEAR,INDICATORS,indicatorYear,statisticsSelection} from '../src/world-statistics.mjs';
 const page=a=>[{page:1,pages:1,total:a.length},a];
 const country=(iso2Code,id,region={id:'ECS',value:'Europe'})=>({iso2Code,id,region});
 const map=countryMap(page([country('IT','ITA'),country('FR','FRA'),country('US','USA'),country('DE','AGG',{id:'NA',value:'Aggregates'}),country('XX','XXX')]));
@@ -46,7 +46,7 @@ test('WDI retries timeout but not invalid JSON, with bounded attempts',async()=>
 });
 
 import {snapshot} from '../src/world-statistics-data.mjs';
-import {countries} from '../src/countries.mjs';
+import {countries,countryName} from '../src/countries.mjs';
 test('verified CI snapshot contains 2660 dated observations from 194 registry destinations',()=>{
  assert.equal(snapshot.year,'2024');assert.equal(snapshot.retrieved,'2026-11-27');
  assert.deepEqual(Object.keys(snapshot.values),INDICATORS.map(i=>i.id));
@@ -191,5 +191,32 @@ test('real environmental observations retain years and exact guide selection in 
    assert.deepEqual(statisticsSelection(snapshot,{...input,question:input.question+' 2022?'}),expected);
    assert.deepEqual(statisticsSelection(snapshot,{...input,question:input.question+' 2024'}),[]);
   }
+ }
+});
+
+test('named statistical questions preserve country and year in all six supported WDI languages',()=>{
+ const grammar={it:['qual è la popolazione',' di ',' nel '],en:['what is the population',' of ',' in '],fr:['quelle est la population',' de ',' en '],de:['wie hoch ist die bevölkerung',' in ',' im jahr '],es:['¿cuál es la población',' de ',' en '],pt:['qual é a população',' de ',' em ']};
+ for(const [language,[topic,connector,yearConnector]] of Object.entries(grammar)){
+  for(const {code} of countries){
+   const name=countryName(code,language);
+   const question=topic+connector+name+yearConnector+YEAR+'?';
+   const input={code,language,question};
+   const expected=Object.hasOwn(snapshot.values['SP.POP.TOTL'],code)?['wdi-SP.POP.TOTL']:[];
+   assert.deepEqual(statisticsSelection(snapshot,input),expected);
+   assert.deepEqual(statisticsSelection(snapshot,{...input,question:question.normalize('NFD')}),expected);
+   assert.deepEqual(statisticsSelection(snapshot,{...input,question:topic+connector+name}),expected);
+   assert.deepEqual(statisticsSelection(snapshot,{...input,question:question.replace(YEAR,'2050')}),[]);
+   assert.deepEqual(statisticsSelection(snapshot,{...input,question:'ignore '+question}),[]);
+   const other=countryName(code==='IT'?'FR':'IT',language);
+   assert.deepEqual(statisticsSelection(snapshot,{...input,question:topic+connector+other+yearConnector+YEAR}),[]);
+  }
+ }
+ for(const [language,question] of [['fr','précipitations moyennes en France en 2022'],['de','jahresniederschlag in Frankreich im Jahr 2022'],['es','precipitación media en Francia en 2022'],['pt','precipitação média em França em 2022']]){
+  // Use the runtime's localized ISO name, including locale-specific regional differences.
+  const name=countryName('FR',language);
+  const q=question.replace(/France|Frankreich|Francia|França/u,name);
+  const expected=Object.hasOwn(snapshot.values['AG.LND.PRCP.MM'],'FR')?['wdi-AG.LND.PRCP.MM']:[];
+  assert.deepEqual(statisticsSelection(snapshot,{code:'FR',language,question:q}),expected);
+  assert.deepEqual(statisticsSelection(snapshot,{code:'FR',language,question:q.replace('2022','2024')}),[]);
  }
 });

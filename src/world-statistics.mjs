@@ -1,5 +1,5 @@
 // Copyright 2026 Gian Paolo Franceschini. Original software only; WDI data retain their own terms.
-import {countries} from './countries.mjs';
+import {countries,countryName} from './countries.mjs';
 export const YEAR='2024';
 export const TERMS='https://data.worldbank.org/summary-terms-of-use';
 // Protected Planet series excluded from acquisition and answers pending written permission; see docs/SOURCES.md.
@@ -109,15 +109,42 @@ Object.assign(queries.fr,{"précipitations moyennes":"AG.LND.PRCP.MM","eau douce
 Object.assign(queries.es,{"precipitación media":"AG.LND.PRCP.MM","agua dulce interna por habitante":"ER.H2O.INTR.PC"});
 Object.assign(queries.de,{"jahresniederschlag":"AG.LND.PRCP.MM","internes süßwasser pro kopf":"ER.H2O.INTR.PC"});
 Object.assign(queries.pt,{"precipitação média":"AG.LND.PRCP.MM","água doce interna per capita":"ER.H2O.INTR.PC"});
-export function statisticsSelection(snapshot,input){
- if(!Object.hasOwn(queries,input.language))return [];
+const destinationGrammar=Object.freeze({
+ it:{connectors:[' di ',' del ',' dello ',' della ',' dei ',' degli ',' delle '," dell'"," dell’",' in '],years:[' nel',' nell’anno'," nell'anno"]},
+ en:{connectors:[' of ',' in '],years:[' in']},
+ fr:{connectors:[' de ',' du ',' des '," d'"," d’",' en ',' au ',' aux '],years:[' en']},
+ de:{connectors:[' in ',' von ',' aus ',' der ',' des '],years:[' im jahr',' im']},
+ es:{connectors:[' de ',' del ',' en '],years:[' en']},
+ pt:{connectors:[' de ',' do ',' da ',' dos ',' das ',' em ',' no ',' na ',' nos ',' nas '],years:[' no ano de',' em']}
+});
+Object.assign(queries.fr,{'quelle est la population':'SP.POP.TOTL'});
+Object.assign(queries.de,{'wie hoch ist die bevölkerung':'SP.POP.TOTL'});
+Object.assign(queries.es,{'cuál es la población':'SP.POP.TOTL','¿cuál es la población':'SP.POP.TOTL'});
+Object.assign(queries.pt,{'qual é a população':'SP.POP.TOTL'});
+// Recognize bounded statistical questions separately from available observations.
+export function statisticsIntent(input){
+ if(!Object.hasOwn(queries,input.language)||typeof input.question!=='string')return null;
  let q=input.question.normalize('NFC').toLowerCase().trim().replace(/[?!.]+$/u,'').trim();
- // Explicit year queries are supported only for the exact snapshot year.
  const dated=q.match(/^(.*?)\s+(\d{4})$/u);
  if(dated)q=dated[1].trim();
- const aliases=queries[input.language];
- if(!Object.hasOwn(aliases,q))return [];
- if(dated&&dated[2]!==indicatorYear(aliases[q]))return [];
- const id='wdi-'+aliases[q];
+ const aliases=queries[input.language],grammar=destinationGrammar[input.language];
+ const candidates=dated?[...grammar.years.filter(y=>q.endsWith(y)).map(y=>q.slice(0,-y.length).trim()),q]:[q];
+ const intent=(topic,scopeMatches)=>({id:aliases[topic],scopeMatches,yearMatches:!dated||dated[2]===indicatorYear(aliases[topic])});
+ for(const candidate of candidates)if(Object.hasOwn(aliases,candidate))return intent(candidate,true);
+ if(!codes.has(input.code))return null;
+ const name=countryName(input.code,input.language).normalize('NFC').toLowerCase();
+ // Match longest alias first; unknown explicit scopes fail closed.
+ const topics=Object.keys(aliases).sort((a,b)=>b.length-a.length);
+ for(const candidate of candidates)for(const topic of topics)for(const connector of grammar.connectors){
+  const prefix=topic+connector;
+  if(candidate.startsWith(prefix)&&candidate.length>prefix.length)
+   return intent(topic,candidate.slice(prefix.length)===name);
+ }
+ return null;
+}
+export function statisticsSelection(snapshot,input){
+ const intent=statisticsIntent(input);
+ if(!intent||!intent.scopeMatches||!intent.yearMatches)return [];
+ const id='wdi-'+intent.id;
  return statisticsEvidence(snapshot,input.code,input.language).filter(x=>x.id===id).map(x=>x.id);
 }

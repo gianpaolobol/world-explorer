@@ -6,7 +6,7 @@ export function createTour({choose,visit,arrive=()=>{},fly,speak,cancel,stopSpee
  function set(s){state=s;onState(s);}
  function clearTimers(){for(const timer of timers)unschedule(timer);timers.clear();}
  function later(fn,ms){const timer=schedule(()=>{timers.delete(timer);fn();},ms);timers.add(timer);}
- function invalidate(){epoch++;clearTimers();cancel();}
+ function invalidate(){epoch++;clearTimers();try{cancel();}catch{/* External camera/speech cancellation may fail; stale callbacks remain invalid. */}}
  function launch(reuse=false){
    const id=++epoch;
    if(!reuse){current=choose();arrived=false;if(!current){stop();return;}visit(current);}
@@ -17,9 +17,15 @@ export function createTour({choose,visit,arrive=()=>{},fly,speak,cancel,stopSpee
    try{fly(current,()=>{
      if(!activeFlight())return;
      clearTimers();
-     if(!arrived){arrived=true;arrive(current);}
+     let minimum;
+     try{
+       if(!arrived){arrived=true;arrive(current);}
+       if(!activeFlight())return;
+       minimum=delay();
+       if(!Number.isFinite(minimum)||minimum<0||minimum>2147483647)throw new RangeError('Invalid dwell duration');
+     }catch{if(activeFlight())pause();return;}
+     if(!activeFlight())return;
      set('dwelling');
-     const minimum=delay();
      let dwellDone=false,speechDone=false;
      const active=()=>id===epoch&&state==='dwelling';
      const advance=()=>{if(active()&&dwellDone&&speechDone){clearTimers();launch();}};
@@ -32,7 +38,7 @@ export function createTour({choose,visit,arrive=()=>{},fly,speak,cancel,stopSpee
      if(pending&&!speechDone)later(()=>{
        if(!active()||speechDone)return;
        speechDone=true;
-       stopSpeech();
+       try{stopSpeech();}catch{if(active())pause();return;}
        advance();
      },Math.max(minimum,speechLimit));
    },()=>{if(activeFlight())pause();});}catch(error){if(activeFlight())pause();else throw error;}

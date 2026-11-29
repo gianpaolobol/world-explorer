@@ -1,0 +1,12 @@
+# World Explorer — contributor instructions
+
+Owner: Gian Paolo Franceschini. Public repository; proprietary original code. Third-party materials retain their licenses. Never publish secrets, personal records or unlicensed assets.
+
+## Owner's mandatory build policy (2026-11-28)
+Complete compatible functional batches before a release build. Run free local unit/integration, type/syntax, lint, regression, security, backend and simulation checks where applicable. Document unavailable checks honestly. Resolve defects and record independent cross-review evidence; freeze candidate SHA, dependency lockfiles or reproducible pinned dependencies, checkpoint and acceptance evidence. Verify actual free quota, permissions and existing artifacts before scheduling a single coordinated final build per platform/candidate. Reuse identical artifacts; no duplicate CI/build/deploy or purchases. Intermediate commits use [skip ci] when applicable. Native-only exceptions must be documented, necessary, lack local alternatives and have verified free quota and existing authorization. Never waive physical device/projector or applicable store gates. Do not release V1.0 before acceptance. This policy applies to all future World Explorer work, including integrations with Builda. Do not launch paid synchronization workflows.
+
+## Development
+Read main, current PRs, docs/IMPLEMENTATION_PLAN.md, docs/ARCHITECTURE.md and docs/PROGRESS.md. Preserve backup/2026-11-25, create checkpoints before important changes, use feature branches, never merge failed or untested candidates. Record actual SHAs, tests, evidence and blockers. Separate ten specialist roles and ten independent verification roles and document 100 cross-check assignments; do not invent agents or approvals. If a gate is blocked, continue on independent work. No V1.0 claim before all release gates pass.
+
+## Owner's productivity directive (2026-11-28)
+Count distinct functions only when their acceptance criteria, integration and applicable real-world validation are documented. Track implemented, targeted-tested, cumulatively tested and actually usable separately; commits, builds and reports are not outcomes. Prioritize resolving release blockers and reallocate effort based on verified value. Use isolated checkpoints frequently, without duplicate or paid workflows. Carry these rules into new World Explorer branches, tasks and integrations; do not reactivate suspended tasks or change unrelated non-software mandates. Physical projector/iPhone acceptance remains mandatory; no release without authorization.
